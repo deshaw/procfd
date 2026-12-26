@@ -619,13 +619,19 @@ impl FDFilter {
         ret
     }
 
-    fn query_net_entry_other(&self, socket_protocol: FDSocketProtocol) -> bool {
+    fn query_net_entry_other(
+        &self,
+        socket_protocol: FDSocketProtocol,
+        ip_version: IpVersion,
+    ) -> bool {
         // Match unconnected sockets
         !self.has_hostport_filter_options()
             && self.socket_state.is_none()
-            && self
-                .socket_domain
-                .is_none_or(|sd| sd == FDSocketDomainFilter::Inet)
+            && self.socket_domain.is_none_or(|sd| {
+                sd == FDSocketDomainFilter::Inet
+                    || (sd == FDSocketDomainFilter::Inet4 && ip_version == IpVersion::V4)
+                    || (sd == FDSocketDomainFilter::Inet6 && ip_version == IpVersion::V6)
+            })
             && self.socket_type.is_none_or(|st| {
                 (st == FDSocketTypeFilter::Tcp && socket_protocol == FDSocketProtocol::Tcp)
                     || (st == FDSocketTypeFilter::Udp && socket_protocol == FDSocketProtocol::Udp)
@@ -822,18 +828,18 @@ fn process2fdtargets(
                                 domain: FDSocketDomain::Unix,
                                 entry: Some(SocketEntry::Unix(unix_socket_entry.clone())),
                             }))
-                    } else if let Some(socket_protocol) =
+                    } else if let Some((socket_protocol, ip_version)) =
                         get_socket_protocol_from_fd(process.pid, fd.fd)
                     {
                         // Unconnected socket
-                        fd_filter.query_net_entry_other(socket_protocol).then_some(
-                            FDTarget::Socket(SocketInfo {
+                        fd_filter
+                            .query_net_entry_other(socket_protocol, ip_version)
+                            .then_some(FDTarget::Socket(SocketInfo {
                                 inode: *inode,
                                 type_: socket_protocol.to_string(),
                                 domain: FDSocketDomain::Inet,
                                 entry: None,
-                            }),
-                        )
+                            }))
                     } else {
                         // Another socket, but we don't know its type
                         fd_filter
@@ -916,7 +922,7 @@ fn process2fdtargets(
 
 // Unconnected sockets do not appear in /proc/net/{tcp,udp} but we can get their
 // type by reading the system.sockprotoname attribute on the file descriptor filename
-fn get_socket_protocol_from_fd(pid: i32, fd: i32) -> Option<FDSocketProtocol> {
+fn get_socket_protocol_from_fd(pid: i32, fd: i32) -> Option<(FDSocketProtocol, IpVersion)> {
     let path = format!("/proc/{pid}/fd/{fd}");
     let xprop = xattr::get_deref(path, "system.sockprotoname").ok()??;
     let res = String::from_utf8(xprop)
@@ -924,8 +930,10 @@ fn get_socket_protocol_from_fd(pid: i32, fd: i32) -> Option<FDSocketProtocol> {
         .trim_end_matches('\0')
         .to_lowercase();
     match res.as_str() {
-        "tcp" => Some(FDSocketProtocol::Tcp),
-        "udp" => Some(FDSocketProtocol::Udp),
+        "tcp" => Some((FDSocketProtocol::Tcp, IpVersion::V4)),
+        "udp" => Some((FDSocketProtocol::Udp, IpVersion::V4)),
+        "tcpv6" => Some((FDSocketProtocol::Tcp, IpVersion::V6)),
+        "udpv6" => Some((FDSocketProtocol::Udp, IpVersion::V6)),
         _ => None,
     }
 }
