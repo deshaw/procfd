@@ -54,21 +54,19 @@ fn main() -> Result<()> {
         // Render table
         let mut table = Table::new();
         table.set_format(*format::consts::FORMAT_NO_BORDER_LINE_SEPARATOR);
-        table.set_titles(row!("PID", "User", "Name", "Type", "FD", "Mode", "Target"));
+        table.set_titles(row!("PID", "User", "Name", "Type", "FD", "Target"));
         for fd_entry in &all_fds {
             let fd_str = match fd_entry.fd {
                 Some(fd) => format!("{fd}"),
                 None => String::new(),
             };
-            let mode_str = fd_entry.mode.clone().unwrap_or_default();
             table.add_row(Row::new(vec![
                 Cell::new(format!("{}", fd_entry.pid).as_str()),
                 Cell::new(fd_entry.user.as_str()),
                 Cell::new(fd_entry.name.as_str()),
                 Cell::new(fd_entry.fd_type().as_str()),
                 Cell::new(fd_str.as_str()),
-                Cell::new(mode_str.as_str()),
-                Cell::new(format!("{}", fd_entry.target).as_str()),
+                Cell::new(fd_entry.target_with_mode().as_str()),
             ]));
         }
         table.printstd();

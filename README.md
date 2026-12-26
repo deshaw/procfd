@@ -15,30 +15,30 @@ procfd is a Linux tool to query open file descriptors for processes. It is a rus
 
 ```bash
 $ procfd --pid 710156
- PID    | User     | Name | Type         | FD | Mode | Target
---------+----------+------+--------------+----+------+---------------------------------------------------------------------------------
- 710156 | maverick | sshd | path         | 0  | rw   | /dev/null
- 710156 | maverick | sshd | path         | 1  | rw   | /dev/null
- 710156 | maverick | sshd | path         | 2  | rw   | /dev/null
- 710156 | maverick | sshd | path         | 3  | rw   | /dev/ptmx
- 710156 | maverick | sshd | socket[inet] | 4  | rw   | TCP: my-host.com:22 -> remote-host.com:63706 (ESTABLISHED)
- 710156 | maverick | sshd | path         | 5  | r    | /etc/krb5/db/data.mdb
- 710156 | maverick | sshd | socket[unix] | 6  | rw   | stream (ESTABLISHED)
- 710156 | maverick | sshd | socket[unix] | 7  | rw   | stream -> sshd[710152][9] (ESTABLISHED)
- 710156 | maverick | sshd | path         | 8  | w    | /run/systemd/sessions/349.ref
- 710156 | maverick | sshd | pipe         | 9  | r    | pipe -> [10]
- 710156 | maverick | sshd | pipe         | 10 | w    | pipe -> [9]
- 710156 | maverick | sshd | path         | 14 | rw   | /dev/ptmx
- 710156 | maverick | sshd | path         | 15 | rw   | /dev/ptmx
- 710156 | maverick | sshd | pipe         | 16 | r    | pipe -> sleep[2813702][1],bash[3964926][1]
- 710156 | maverick | sshd | pipe         | 17 | r    | pipe -> sleep[2813702][2],bash[3964926][2]
- 710156 | maverick | sshd | exe          |    |      | /usr/sbin/sshd
- 710156 | maverick | sshd | cwd          |    |      | /
- 710156 | maverick | sshd | root         |    |      | /
- 710156 | maverick | sshd | mmap         |    |      | /usr/lib64/ld-2.28.so
- 710156 | maverick | sshd | mmap         |    |      | /usr/lib64/libaudit.so.1.0.0
- 710156 | maverick | sshd | mmap         |    |      | /usr/lib64/libblkid.so.1.1.0
- 710156 | maverick | sshd | mmap         |    |      | /usr/lib64/libc-2.28.so
+ PID    | User     | Name | Type         | FD | Target
+--------+----------+------+--------------+----+---------------------------------------------------------------------------------
+ 710156 | maverick | sshd | path         | 0  | /dev/null [rw]
+ 710156 | maverick | sshd | path         | 1  | /dev/null [rw]
+ 710156 | maverick | sshd | path         | 2  | /dev/null [rw]
+ 710156 | maverick | sshd | path         | 3  | /dev/ptmx [rw]
+ 710156 | maverick | sshd | socket[inet] | 4  | TCP: my-host.com:22 -> remote-host.com:63706 (ESTABLISHED)
+ 710156 | maverick | sshd | path         | 5  | /etc/krb5/db/data.mdb [r]
+ 710156 | maverick | sshd | socket[unix] | 6  | stream (ESTABLISHED)
+ 710156 | maverick | sshd | socket[unix] | 7  | stream -> sshd[710152][9] (ESTABLISHED)
+ 710156 | maverick | sshd | path         | 8  | /run/systemd/sessions/349.ref [w]
+ 710156 | maverick | sshd | pipe         | 9  | [10] [r]
+ 710156 | maverick | sshd | pipe         | 10 | [9] [w]
+ 710156 | maverick | sshd | path         | 14 | /dev/ptmx [rw]
+ 710156 | maverick | sshd | path         | 15 | /dev/ptmx [rw]
+ 710156 | maverick | sshd | pipe         | 16 | sleep[2813702][1],bash[3964926][1] [r]
+ 710156 | maverick | sshd | pipe         | 17 | sleep[2813702][2],bash[3964926][2] [r]
+ 710156 | maverick | sshd | exe          |    | /usr/sbin/sshd
+ 710156 | maverick | sshd | cwd          |    | /
+ 710156 | maverick | sshd | root         |    | /
+ 710156 | maverick | sshd | mmap         |    | /usr/lib64/ld-2.28.so
+ 710156 | maverick | sshd | mmap         |    | /usr/lib64/libaudit.so.1.0.0
+ 710156 | maverick | sshd | mmap         |    | /usr/lib64/libblkid.so.1.1.0
+ 710156 | maverick | sshd | mmap         |    | /usr/lib64/libc-2.28.so
 ```
 
 ### Filtering examples

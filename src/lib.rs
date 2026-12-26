@@ -394,7 +394,7 @@ impl fmt::Display for FDTarget {
                         acc.entry((x.name.clone(), x.fd)).or_default().push(x.pid);
                         acc
                     });
-                let joined_endpoints = repeat_pids
+                repeat_pids
                     .iter()
                     .sorted()
                     .map(|(k, v)| {
@@ -410,9 +410,7 @@ impl fmt::Display for FDTarget {
                         format!("{}[{}][{}]", k.0, pids, k.1)
                     })
                     .collect::<Vec<String>>()
-                    .join(",");
-
-                format!("pipe -> {joined_endpoints}")
+                    .join(",")
             }
             FDTarget::Net(inode) => format!("net:[{inode}]"),
             FDTarget::AnonInode(inode_type) => inode_type.to_string(),
@@ -420,6 +418,27 @@ impl fmt::Display for FDTarget {
             FDTarget::Other(data) => data.to_string(),
         };
         write!(f, "{msg}")
+    }
+}
+
+impl FDTarget {
+    // Whether descriptors of this type can have different modes
+    fn has_variable_mode(&self) -> bool {
+        match self {
+            FDTarget::Path(_)
+            | FDTarget::Pipe(_)
+            | FDTarget::Net(_)
+            | FDTarget::AnonInode(_)
+            | FDTarget::MemFD(_)
+            | FDTarget::Other(_) => true,
+            // Sockets are always rw
+            FDTarget::Socket(_)
+            // Not file descriptors, so they have no mode
+            | FDTarget::Cwd(_)
+            | FDTarget::Root(_)
+            | FDTarget::Exe(_)
+            | FDTarget::MMap(_) => false,
+        }
     }
 }
 
@@ -717,6 +736,21 @@ impl FDEntry {
             // for sockets, add the socket type inline
             FDTarget::Socket(s) => format!("socket[{}]", s.domain),
             _ => get_fd_type(&self.target),
+        }
+    }
+    /// Target name, followed by the mode (eg: `/dev/null [rw]`) if the mode is informative
+    #[must_use]
+    pub fn target_with_mode(&self) -> String {
+        let target = self.target.to_string();
+        // The mode is empty for descriptors opened with O_PATH
+        let mode = self.mode.as_deref().unwrap_or_default();
+        if mode.is_empty() || !self.target.has_variable_mode() {
+            target
+        } else if target.is_empty() {
+            // The target is empty for pipes with no known endpoints
+            format!("[{mode}]")
+        } else {
+            format!("{target} [{mode}]")
         }
     }
 }
